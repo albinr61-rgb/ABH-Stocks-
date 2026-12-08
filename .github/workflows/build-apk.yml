@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 env:
-  APP_ID: com.abh.quotemaker
-  APP_NAME: ABH List Make
+  APP_ID: com.abh.stocks
+  APP_NAME: ABH Stocks
   # Web client ID from Google Cloud (repo Settings > Variables > Actions > GOOGLE_WEB_CLIENT_ID)
   GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
 
@@ -589,6 +589,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: quote-maker-apk
+          name: abh-stocks-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
