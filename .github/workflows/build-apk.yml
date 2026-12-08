@@ -1,1 +1,594 @@
+name: Build APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+env:
+  APP_ID: com.abh.quotemaker
+  APP_NAME: ABH List Make
+  # Web client ID from Google Cloud (repo Settings > Variables > Actions > GOOGLE_WEB_CLIENT_ID)
+  GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check required files
+        run: |
+          git log --diff-filter=AM --name-only --format= -- 'index*.html' | head -1 | grep -q . \
+            || { echo "::error::index.html not found"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare signing key (embedded in this file)
+        run: |
+          mkdir -p signing
+          base64 -d > signing/app.keystore <<'KSEOF'
+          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
+          KSEOF
+          keytool -list -alias androiddebugkey -keystore signing/app.keystore -storepass android | head -5
+
+      - name: Show signing key fingerprint (needed for Google Cloud Android client)
+        run: |
+          keytool -list -v -alias androiddebugkey -keystore signing/app.keystore -storepass android | grep -E "SHA1|SHA256" | tee fp.txt
+          {
+            echo "### Package name"
+            echo '`'"$APP_ID"'`'
+            echo "### SHA-1 (paste in Google Cloud Android client)"
+            echo '`'"$(grep SHA1 fp.txt | sed 's/.*SHA1: *//')"'`'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm fp.txt
+
+      - name: Prepare Android project
+        run: |
+          mkdir -p www
+          F=$(git log --diff-filter=AM --name-only --format= -- 'index*.html' | head -1)
+          echo "Using $F"
+          cp "$F" www/index.html
+          # remove the access-code / members lock so the app opens directly
+          sed -i -E "s#^(\s*var ACCESS_URL=)'[^']*';#\1'';#" www/index.html
+          sed -i '/<h3>👥 Members<\/h3>/d' www/index.html
+          grep -q "var ACCESS_URL=''" www/index.html || { echo "::error::Lock removal failed"; exit 1; }
+          sed -i "s#var GA_CID='';#var GA_CID='${GOOGLE_WEB_CLIENT_ID}';#" www/index.html
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6 @capacitor/share@6 @capacitor/filesystem@6 @capacitor/clipboard@6 tslib@2.8.1
+          npx cap init "$APP_NAME" "$APP_ID" --web-dir www
+          [ -f capacitor.config.json ] || { echo "::error::capacitor.config.json not found"; ls; exit 1; }
+          [ -n "$GOOGLE_WEB_CLIENT_ID" ] || echo "::warning::GOOGLE_WEB_CLIENT_ID is not set - Google sign-in will not work in this build"
+          npx cap add android
+          # Google sign-in needs the play-services-auth library
+          sed -i "0,/^dependencies {/s//dependencies {\n    implementation 'com.google.android.gms:play-services-auth:21.2.0'/" android/app/build.gradle
+          grep -n "play-services-auth" android/app/build.gradle
+          npx cap sync android
+
+      - name: Add Bluetooth printer and voice plugins
+        run: |
+          D=android/app/src/main/java/$(echo "$APP_ID" | tr . /)
+          mkdir -p "$D"
+          cat > $D/BtPrinterPlugin.java <<'BTEOF'
+          package com.quotemaker.app;
+
+          import android.Manifest;
+          import android.bluetooth.BluetoothAdapter;
+          import android.bluetooth.BluetoothDevice;
+          import android.bluetooth.BluetoothSocket;
+          import android.os.Build;
+          import android.util.Base64;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.PermissionState;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
+          import java.io.OutputStream;
+          import java.util.Set;
+          import java.util.UUID;
+
+          @CapacitorPlugin(name = "BtPrinter", permissions = {@Permission(alias = "bt", strings = {Manifest.permission.BLUETOOTH_CONNECT})})
+          public class BtPrinterPlugin extends Plugin {
+              private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+
+              private boolean granted() {
+                  return Build.VERSION.SDK_INT < 31 || getPermissionState("bt") == PermissionState.GRANTED;
+              }
+
+              @PluginMethod
+              public void list(PluginCall call) {
+                  if (!granted()) { requestPermissionForAlias("bt", call, "listPerm"); return; }
+                  doList(call);
+              }
+
+              @PermissionCallback
+              private void listPerm(PluginCall call) {
+                  if (granted()) doList(call); else call.reject("Bluetooth permission denied");
+              }
+
+              private void doList(PluginCall call) {
+                  try {
+                      BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+                      if (a == null) { call.reject("No Bluetooth"); return; }
+                      if (!a.isEnabled()) { call.reject("Bluetooth is off"); return; }
+                      JSArray arr = new JSArray();
+                      Set<BluetoothDevice> set = a.getBondedDevices();
+                      for (BluetoothDevice d : set) {
+                          JSObject o = new JSObject();
+                          o.put("name", d.getName() == null ? d.getAddress() : d.getName());
+                          o.put("address", d.getAddress());
+                          arr.put(o);
+                      }
+                      JSObject r = new JSObject();
+                      r.put("devices", arr);
+                      call.resolve(r);
+                  } catch (Exception e) {
+                      call.reject(String.valueOf(e.getMessage()));
+                  }
+              }
+
+              @PluginMethod
+              public void print(PluginCall call) {
+                  if (!granted()) { requestPermissionForAlias("bt", call, "printPerm"); return; }
+                  doPrint(call);
+              }
+
+              @PermissionCallback
+              private void printPerm(PluginCall call) {
+                  if (granted()) doPrint(call); else call.reject("Bluetooth permission denied");
+              }
+
+              private void doPrint(final PluginCall call) {
+                  final String addr = call.getString("address");
+                  final String data = call.getString("data");
+                  if (addr == null || data == null) { call.reject("address/data missing"); return; }
+                  final java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean(false);
+                  final String[] stage = new String[]{"start"};
+                  final BluetoothSocket[] sock = new BluetoothSocket[1];
+                  new Thread(new Runnable() {
+                      public void run() {
+                          try {
+                              Thread.sleep(25000);
+                              if (done.compareAndSet(false, true)) {
+                                  try { if (sock[0] != null) sock[0].close(); } catch (Exception ig) {}
+                                  call.reject("Timeout at: " + stage[0]);
+                              }
+                          } catch (Exception e) {}
+                      }
+                  }).start();
+                  new Thread(new Runnable() {
+                      public void run() {
+                          BluetoothSocket s = null;
+                          try {
+                              stage[0] = "adapter";
+                              BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+                              if (a == null || !a.isEnabled()) { if (done.compareAndSet(false, true)) call.reject("Bluetooth is off"); return; }
+                              BluetoothDevice d = a.getRemoteDevice(addr);
+                              try { a.cancelDiscovery(); } catch (Throwable ig) {}
+                              String err = "";
+                              for (int k = 0; k < 3 && s == null; k++) {
+                                  BluetoothSocket t = null;
+                                  try {
+                                      stage[0] = "connect-" + k;
+                                      if (k == 0) t = d.createRfcommSocketToServiceRecord(SPP);
+                                      else if (k == 1) t = d.createInsecureRfcommSocketToServiceRecord(SPP);
+                                      else t = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", new Class[]{int.class}).invoke(d, 1);
+                                      sock[0] = t;
+                                      t.connect();
+                                      s = t;
+                                  } catch (Exception e1) {
+                                      err += "[" + k + "] " + e1.getMessage() + " ";
+                                      try { if (t != null) t.close(); } catch (Exception ig) {}
+                                  }
+                              }
+                              if (s == null) { if (done.compareAndSet(false, true)) call.reject("Connect failed " + err); return; }
+                              stage[0] = "write";
+                              byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+                              OutputStream os = s.getOutputStream();
+                              int i = 0;
+                              while (i < bytes.length) {
+                                  int n = Math.min(512, bytes.length - i);
+                                  os.write(bytes, i, n);
+                                  os.flush();
+                                  i += n;
+                                  Thread.sleep(40);
+                              }
+                              stage[0] = "finish";
+                              Thread.sleep(600);
+                              if (done.compareAndSet(false, true)) call.resolve();
+                          } catch (Exception e) {
+                              if (done.compareAndSet(false, true)) call.reject("Error at " + stage[0] + ": " + e.getMessage());
+                          } finally {
+                              try { if (s != null) s.close(); } catch (Exception ig) {}
+                          }
+                      }
+                  }).start();
+              }
+          }
+          BTEOF
+          cat > $D/VoicePlugin.java <<'VOEOF'
+          package com.quotemaker.app;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.speech.RecognitionListener;
+          import android.speech.RecognizerIntent;
+          import android.speech.SpeechRecognizer;
+          import androidx.activity.result.ActivityResult;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.PermissionState;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.ActivityCallback;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
+          import java.util.ArrayList;
+
+          @CapacitorPlugin(name = "Voice", permissions = {@Permission(alias = "mic", strings = {Manifest.permission.RECORD_AUDIO})})
+          public class VoicePlugin extends Plugin {
+              private SpeechRecognizer sr;
+
+              private ArrayList<String> hints = new ArrayList<>();
+              private boolean offline = false;
+
+              private Intent makeIntent() {
+                  Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                  i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                  String primary = offline ? "en-IN" : "ta-IN";
+                  i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, primary);
+                  i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, primary);
+                  i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+                  ArrayList<String> extra = new ArrayList<>();
+                  extra.add("en-IN");
+                  extra.add("en-US");
+                  i.putExtra("android.speech.extra.ADDITIONAL_LANGUAGES", extra);
+                  i.putExtra("android.speech.extra.SUPPORTED_LANGUAGES", new String[]{"ta-IN", "en-IN"});
+                  if (offline) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+                  if (hints.size() > 0) i.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", hints);
+                  return i;
+              }
+
+              private void send(PluginCall call, ArrayList<String> a) {
+                  JSObject o = new JSObject();
+                  JSArray arr = new JSArray();
+                  if (a != null) for (String s : a) arr.put(s);
+                  o.put("text", (a != null && a.size() > 0) ? a.get(0) : "");
+                  o.put("all", arr);
+                  call.resolve(o);
+              }
+
+              @PluginMethod
+              public void listen(PluginCall call) {
+                  hints = new ArrayList<>();
+                  offline = call.getBoolean("offline", false);
+                  try {
+                      JSArray h = call.getArray("hints");
+                      if (h != null) for (int k = 0; k < h.length() && k < 300; k++) hints.add(h.getString(k));
+                  } catch (Exception e) {}
+                  if (getPermissionState("mic") != PermissionState.GRANTED) {
+                      requestPermissionForAlias("mic", call, "micPerm");
+                      return;
+                  }
+                  start(call);
+              }
+
+              @PermissionCallback
+              private void micPerm(PluginCall call) {
+                  if (getPermissionState("mic") == PermissionState.GRANTED) start(call);
+                  else dialog(call);
+              }
+
+              private void start(final PluginCall call) {
+                  getActivity().runOnUiThread(new Runnable() {
+                      public void run() {
+                          try {
+                              if (!SpeechRecognizer.isRecognitionAvailable(getContext())) { dialog(call); return; }
+                              if (sr != null) { try { sr.destroy(); } catch (Exception e) {} }
+                              sr = SpeechRecognizer.createSpeechRecognizer(getContext());
+                              sr.setRecognitionListener(new RecognitionListener() {
+                                  public void onReadyForSpeech(Bundle b) {}
+                                  public void onBeginningOfSpeech() {}
+                                  public void onRmsChanged(float v) {}
+                                  public void onBufferReceived(byte[] b) {}
+                                  public void onEndOfSpeech() {}
+                                  public void onPartialResults(Bundle b) {}
+                                  public void onEvent(int t, Bundle b) {}
+                                  public void onError(int e) {
+                                      if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) call.reject("cancelled");
+                                      else if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) call.reject("busy");
+                                      else if (offline) call.reject("offline:" + e);
+                                      else dialog(call);
+                                  }
+                                  public void onResults(Bundle b) {
+                                      send(call, b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
+                                  }
+                              });
+                              sr.startListening(makeIntent());
+                          } catch (Exception e) {
+                              dialog(call);
+                          }
+                      }
+                  });
+              }
+
+              private void dialog(PluginCall call) {
+                  try {
+                      startActivityForResult(call, makeIntent(), "done");
+                  } catch (Exception e) {
+                      call.reject("Voice not available: " + e.getMessage());
+                  }
+              }
+
+              @ActivityCallback
+              private void done(PluginCall call, ActivityResult r) {
+                  if (call == null) return;
+                  if (r.getResultCode() == Activity.RESULT_OK && r.getData() != null) {
+                      send(call, r.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS));
+                  } else {
+                      call.reject("cancelled");
+                  }
+              }
+          }
+          VOEOF
+          sed -i "s/^package .*;/package $APP_ID;/" $D/BtPrinterPlugin.java $D/VoicePlugin.java
+          cat > $D/GAuthPlugin.java <<'GAEOF'
+          package __APP_ID__;
+
+          import android.accounts.Account;
+          import androidx.activity.result.ActivityResult;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.ActivityCallback;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.google.android.gms.auth.GoogleAuthUtil;
+          import com.google.android.gms.auth.api.signin.GoogleSignIn;
+          import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+          import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+          import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+          import com.google.android.gms.common.api.ApiException;
+          import com.google.android.gms.common.api.Scope;
+          import com.google.android.gms.tasks.Task;
+
+          @CapacitorPlugin(name = "GAuth")
+          public class GAuthPlugin extends Plugin {
+              private static final String DRIVE = "https://www.googleapis.com/auth/drive.file";
+
+              private GoogleSignInClient client(String cid) {
+                  GoogleSignInOptions.Builder b = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                      .requestEmail().requestScopes(new Scope(DRIVE));
+                  if (cid != null && cid.length() > 0) b.requestIdToken(cid);
+                  return GoogleSignIn.getClient(getActivity(), b.build());
+              }
+
+              @PluginMethod
+              public void signIn(PluginCall call) {
+                  try {
+                      GoogleSignInClient c = client(call.getString("clientId"));
+                      startActivityForResult(call, c.getSignInIntent(), "signInResult");
+                  } catch (Throwable e) {
+                      call.reject("signIn: " + e);
+                  }
+              }
+
+              @ActivityCallback
+              private void signInResult(PluginCall call, ActivityResult r) {
+                  if (call == null) return;
+                  try {
+                      Task<GoogleSignInAccount> t = GoogleSignIn.getSignedInAccountFromIntent(r.getData());
+                      GoogleSignInAccount a = t.getResult(ApiException.class);
+                      token(call, a, null);
+                  } catch (ApiException e) {
+                      call.reject("Google error " + e.getStatusCode() + " (10 = SHA-1 or package mismatch, 12500 = setup problem, 12501 = cancelled)");
+                  } catch (Throwable e) {
+                      call.reject("signIn: " + e);
+                  }
+              }
+
+              @PluginMethod
+              public void refresh(PluginCall call) {
+                  GoogleSignInAccount a = GoogleSignIn.getLastSignedInAccount(getContext());
+                  if (a == null || a.getAccount() == null) { call.reject("loggedout"); return; }
+                  token(call, a, call.getString("bad"));
+              }
+
+              private void token(final PluginCall call, final GoogleSignInAccount a, final String bad) {
+                  final Account acc = a.getAccount();
+                  if (acc == null) { call.reject("no account"); return; }
+                  new Thread(new Runnable() {
+                      public void run() {
+                          try {
+                              if (bad != null && bad.length() > 0) {
+                                  try { GoogleAuthUtil.clearToken(getContext(), bad); } catch (Throwable ig) {}
+                              }
+                              String tk = GoogleAuthUtil.getToken(getContext(), acc, "oauth2:" + DRIVE);
+                              JSObject o = new JSObject();
+                              o.put("accessToken", tk);
+                              o.put("email", a.getEmail() == null ? "" : a.getEmail());
+                              call.resolve(o);
+                          } catch (Throwable e) {
+                              call.reject("token: " + e);
+                          }
+                      }
+                  }).start();
+              }
+
+              @PluginMethod
+              public void signOut(PluginCall call) {
+                  try {
+                      client(null).signOut();
+                      call.resolve();
+                  } catch (Throwable e) {
+                      call.reject("signOut: " + e);
+                  }
+              }
+          }
+          GAEOF
+          sed -i "s/__APP_ID__/$APP_ID/" $D/GAuthPlugin.java
+          cat > $D/MainActivity.java <<JAVAEOF
+          package $APP_ID;
+
+          import android.content.SharedPreferences;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.util.Log;
+          import com.getcapacitor.BridgeActivity;
+          import org.json.JSONObject;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(BtPrinterPlugin.class);
+                  registerPlugin(VoicePlugin.class);
+                  registerPlugin(GAuthPlugin.class);
+                  final SharedPreferences sp = getSharedPreferences("crashlog", MODE_PRIVATE);
+                  final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+                  Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+                      public void uncaughtException(Thread t, Throwable e) {
+                          try { sp.edit().putString("trace", Log.getStackTraceString(e)).commit(); } catch (Throwable ig) {}
+                          if (old != null) old.uncaughtException(t, e);
+                      }
+                  });
+                  super.onCreate(savedInstanceState);
+                  final String trace = sp.getString("trace", null);
+                  if (trace != null) {
+                      sp.edit().remove("trace").commit();
+                      new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                          public void run() {
+                              try {
+                                  getBridge().getWebView().evaluateJavascript("window.__lastCrash=" + JSONObject.quote(trace) + ";window.dispatchEvent(new Event('lastcrash'));", null);
+                              } catch (Throwable ig) {}
+                          }
+                      }, 3000);
+                  }
+              }
+          }
+          JAVAEOF
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>#' $M
+          grep -n "BLUETOOTH\|RECORD_AUDIO\|CAMERA" $M
+
+      - name: Set version
+        run: |
+          F=android/app/build.gradle
+          VC=$(( $(date +%s) / 60 ))
+          echo "versionCode=$VC"
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/" $F
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.$VC\"/" $F
+
+      - name: Set app icon
+        run: |
+          if [ -f icon.png ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            mkdir -p /tmp/ico
+            cat > /tmp/ico/make.js <<'ICOEOF'
+          const sharp = require('/tmp/ico/node_modules/sharp');
+          const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+          (async () => {
+            for (const d of Object.keys(sizes)) {
+              for (const f of ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground']) {
+                await sharp('icon.png').resize(sizes[d], sizes[d]).png().toFile('android/app/src/main/res/mipmap-' + d + '/' + f + '.png');
+              }
+            }
+            console.log('icons written');
+          })().catch(e => { console.error(e); process.exit(1); });
+          ICOEOF
+            (cd /tmp/ico && npm init -y >/dev/null && npm install sharp@0.33 >/dev/null 2>&1)
+            node /tmp/ico/make.js || echo "::warning::App icon could not be applied"
+          else
+            echo "No icon.png in repo - keeping default icon"
+          fi
+
+      - name: Use the saved signing key
+        run: |
+          F=android/app/build.gradle
+          K="$GITHUB_WORKSPACE/signing/app.keystore"
+          sed -i "0,/^android {/s||android {\n    signingConfigs {\n        debug {\n            storeFile file('$K')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }|" $F
+          sed -n '1,25p' $F
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Show APK info
+        run: |
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $AS verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256" || true
+          grep -n "applicationId\|versionCode\|versionName" android/app/build.gradle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quote-maker-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
