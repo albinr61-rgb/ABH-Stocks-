@@ -194,14 +194,14 @@ button{touch-action:manipulation}
   var UNITS=['NOS','MTR','COIL','BOX','PKT','SET','PAIR','KG','G','ROLL','FT','INCH','CM','MM','LTR','ML','SQFT'];
 
   var T={
-    en:{home:'Home',hi:'Hi',ready:'Ready to create a quote?',make:'Make Quotation',makeD:'Quickly compose a new quote with client info and material list.',qlist:'Quotation List',qlistD:'View, search and manage all past quotations easily.',prods:'Products',prodsD:'Browse and manage your product inventory.',settings:'Settings',settingsD:'Manage personal info, watermark details, and backups.',
+    en:{home:'Home',hi:'Hi',ready:'Ready to create a quote?',make:'Make Stocks',makeD:'Select items and enter counts to add to your stock.',qlist:'My Stocks',qlistD:'Total stock of everything you have added so far.',prods:'Products',prodsD:'Browse and manage your product inventory.',settings:'Settings',settingsD:'Manage personal info, watermark details, and backups.',
       qdate:'Quotation Date',cust:'Customer Name',phone:'Phone Number',category:'Category',subcat:'Subcategory',noSub:'No subcategory',all:'All',products:'Products',search:'Search products...',searchQ:'Search quotations...',qty:'Qty',unit:'Unit',save:'Save Quotation',selected:'selected',onlySel:'Show selected only',addProd:'Add product',addCat:'Add category',
       needName:'Enter the customer name',needItem:'Select at least one product',saved:'Quotation saved',noProd:'No products here. Use the add button above.',noQ:'No quotations yet. Make your first one.',noSel:'Nothing selected yet.',view:'View',edit:'Edit',copy:'Copy text',del:'Delete',sure:'Yes, delete',cancel:'Cancel',copied:'Copied',
       pname:'Product name',defUnit:'Default unit',subName:'Subcategory (type or pick)',catName:'Category name',icon:'Emoji (optional)',saveP:'Save product',addCatBtn:'Add category',addSubBtn:'Add subcategory',newCat:'New category',newSub:'New subcategory',inCat:'In category',
       profile:'Profile and Watermark',wmStyle:'Watermark style',aiKey:'AI Voice key (Gemini, optional)',aiHint:'With a key, the mic records your voice and AI picks the products and quantities. Audio goes to Google.',aiRec:'Recording… tap mic again to stop',aiWait:'AI is listening…',aiNone:'Could not understand',scanPages:'Pages added: {n} (up to 8)',scanRead:'Read {n} page(s)',scanClear:'Clear',scanT:'Scan paper',scanCam:'📷 Camera',scanGal:'🖼 Gallery',scanAdd:'Add selected',scanSpeed:'Scan speed',scanFast:'Fast',scanAcc:'Accurate',lensGot:'Text found – reading…',lensOpen:'🔎 Open Google Lens',lensPaste:'Paste',lensManual:'If Lens did not open, open it from your phone (or Google app → camera icon). Tap Copy text, then come back.',lensManual2:'Long-press the box and choose Paste',scanPaste:'📋 Paste text (from Google Lens)',scanPasteHint:'Open Google Lens → scan the paper → Copy text → paste here. No AI key needed.',scanMatch:'Match products',scanKey:'Scan needs the AI key. Add it in Settings → Profile.',scanning:'Reading the paper… (about 10-30 s)',scanRes:'Added {n} products. Not matched: {m}',scanUm:'These lines had no matching product – add them by hand:',vmTitle:'Voice mode',vmAi:'AI (best, needs internet + key)',vmGoogle:'Google voice (internet)',vmOff:'Offline – English only (matches your products)',offNA:'Offline voice not ready. Phone Settings → Google → Voice → Offline speech recognition → download Tamil & English',micDeny:'Microphone blocked. Phone Settings → Apps → ABH Quote Maker → Permissions → Microphone → Allow',wmRows:'Rows (between items)',wmScat:'Scattered & tilted',voiceTa:'Tamil',voiceEn:'English',voiceNA:'Voice search not available here',voiceListen:'Listening…',profName:'Profile Name',wmName:'Watermark Name',wmPhone:'Watermark Phone Number',update:'Update Profile',updated:'Profile updated',language:'Language',
       backup:'Backup',backupD:'Copy a backup of all your data. Paste it back under Restore when needed.',lastBackup:'Last Backup',none:'No backup yet',backupNow:'Backup Now',restore:'Restore',restoreD:'Paste a backup here. It replaces the data in this app.',restoreNow:'Restore Now',restored:'Data restored',badBackup:'This is not a valid backup',backupText:'Backup text (select and copy if the button did not copy)',
       quotation:'QUOTATION',date:'Date',customer:'Customer',item:'Item',preparedBy:'Prepared by',shotHint:'Take a screenshot to share this as an image.',updatedQ:'Quotation updated',skipped:'items missing from Products were skipped',newQ:'New quotation',sample:'These are sample products. Edit them with the arrows icon above the list.',editChips:'Edit categories',delCatQ:'Delete category "{x}"? Its {n} products and {m} subcategories will also be removed. Saved quotations are not changed.',delSubQ:'Delete subcategory "{x}"? Its {n} products stay and show under All.',size:'Size',sizeU:'Size unit',editing:'Editing quotation',clear:'Clear',items:'items',reorder:'Edit / reorder products',reorderHint:'Tap 🗑 to delete or ✎ to edit a product. Drag ≡ or use the arrows to reorder. Tap the arrows icon above to finish.',move:'Move'},
-    ta:{home:'முகப்பு',hi:'வணக்கம்',ready:'விலைப்புள்ளி தயாரிக்கத் தயாரா?',make:'விலைப்புள்ளி தயாரி',makeD:'வாடிக்கையாளர் விவரம் மற்றும் பொருள் பட்டியலுடன் புதிய விலைப்புள்ளி.',qlist:'விலைப்புள்ளி பட்டியல்',qlistD:'முந்தைய விலைப்புள்ளிகளைப் பார்க்க, தேட, நிர்வகிக்க.',prods:'பொருட்கள்',prodsD:'உங்கள் பொருட்களைப் பார்க்க மற்றும் நிர்வகிக்க.',settings:'அமைப்புகள்',settingsD:'சுயவிவரம், வாட்டர்மார்க், காப்புப்பிரதி.',
+    ta:{home:'முகப்பு',hi:'வணக்கம்',ready:'விலைப்புள்ளி தயாரிக்கத் தயாரா?',make:'Make Stocks',makeD:'பொருட்களைத் தேர்ந்து எண்ணிக்கை உள்ளிட்டு இருப்பில் சேர்க்கவும்.',qlist:'My Stocks',qlistD:'இதுவரை சேர்த்த அனைத்தின் மொத்த இருப்பு.',prods:'பொருட்கள்',prodsD:'உங்கள் பொருட்களைப் பார்க்க மற்றும் நிர்வகிக்க.',settings:'அமைப்புகள்',settingsD:'சுயவிவரம், வாட்டர்மார்க், காப்புப்பிரதி.',
       qdate:'தேதி',cust:'வாடிக்கையாளர் பெயர்',phone:'தொலைபேசி எண்',category:'வகை',subcat:'துணை வகை',noSub:'துணை வகை இல்லை',all:'அனைத்தும்',products:'பொருட்கள்',search:'பொருள் தேடு...',searchQ:'விலைப்புள்ளி தேடு...',qty:'Qty',unit:'Unit',save:'விலைப்புள்ளி சேமி',selected:'தேர்ந்தது',onlySel:'தேர்ந்தவை மட்டும் காட்டு',addProd:'பொருள் சேர்',addCat:'வகை சேர்',
       needName:'வாடிக்கையாளர் பெயரை உள்ளிடவும்',needItem:'குறைந்தது ஒரு பொருளைத் தேர்ந்தெடுக்கவும்',saved:'விலைப்புள்ளி சேமிக்கப்பட்டது',noProd:'பொருள் இல்லை. மேலே உள்ள பொத்தானில் சேர்க்கவும்.',noQ:'இன்னும் விலைப்புள்ளி இல்லை. முதல் ஒன்றை உருவாக்குங்கள்.',noSel:'இன்னும் எதுவும் தேர்ந்தெடுக்கவில்லை.',view:'பார்',edit:'திருத்து',copy:'நகலெடு',del:'நீக்கு',sure:'ஆம், நீக்கு',cancel:'வேண்டாம்',copied:'நகலெடுக்கப்பட்டது',
       pname:'பொருள் பெயர்',defUnit:'இயல்பு Unit',subName:'துணை வகை (எழுதவும் அல்லது தேர்வு)',catName:'வகை பெயர்',icon:'Emoji (விருப்பம்)',saveP:'பொருளைச் சேமி',addCatBtn:'வகை சேர்',addSubBtn:'துணை வகை சேர்',newCat:'புதிய வகை',newSub:'புதிய துணை வகை',inCat:'எந்த வகையில்',
@@ -683,8 +683,6 @@ button{touch-action:manipulation}
     var c=catById(D.cat),subs=S.subs.filter(function(s){return s.cat===D.cat});
     var h='<div class="hint" style="text-align:right;font-size:16px;color:var(--ink)">'+t('qdate')+': '+ds(D.editId&&quoteById(D.editId)?quoteById(D.editId).ts:Date.now())+'</div>';
     if(D.editId)h+='<div class="hint" style="text-align:right">'+t('editing')+'</div>';
-    h+='<div class="stack" style="margin-top:10px"><input id="dcust" placeholder="'+t('cust')+'" aria-label="'+t('cust')+'" value="'+esc(D.cust)+'">'
-      +'<input id="dphone" inputmode="tel" placeholder="'+t('phone')+'" aria-label="'+t('phone')+'" value="'+esc(D.phone)+'"></div>';
     h+='<div class="lab hold" data-hold="cat" style="display:flex;align-items:center;gap:10px">'+t('category')+(hm==='cat'||ed==='cat'?hopts('cat'):'')+'</div><div class="chips">'+S.cats.map(function(k){return ed==='cat'?'<span class="edch"><button data-mvcat="'+k.id+'" aria-pressed="'+(!!mvx&&mvx.type==='cat'&&mvx.id===k.id)+'" aria-label="'+t('moveT')+' '+esc(k.name)+'">'+esc(cl(k))+' ⇄</button><button class="xchip" data-xcat="'+k.id+'" aria-label="'+t('del')+' '+esc(k.name)+'">✕</button></span>':'<button data-dcat="'+k.id+'" aria-pressed="'+(k.id===D.cat)+'">'+esc(cl(k))+'</button>'}).join('')+(S.cats.length?'':'<button class="addchip" data-mk="cat" aria-label="'+t('addCat')+'" aria-expanded="'+(mk==='cat')+'">+</button>')+'</div>';
     h+=delBox('cat')+mvBox('cat');
     if(mk==='cat')h+='<div class="card mkform"><div class="row" style="align-items:flex-end"><label class="f" style="flex:2 1 150px">'+t('catName')+'<input id="mkcn"></label><label class="f" style="flex:1 1 80px">'+t('icon')+'<input id="mkci" maxlength="4"></label></div>'
@@ -742,6 +740,19 @@ button{touch-action:manipulation}
   }
 
   function vList(){
+    var st=S.stock||{},q2l=(q2||'').toLowerCase();
+    var keys=Object.keys(st).filter(function(k){return !q2l||String(st[k].name).toLowerCase().indexOf(q2l)>-1}).sort(function(a,b){return String(st[a].name).localeCompare(String(st[b].name))});
+    var h='<div class="sr" style="margin:8px 0 12px"><input id="q2" type="search" placeholder="'+t('search')+'" aria-label="'+t('search')+'" value="'+esc(q2)+'">'+sdel('q2')+'</div>';
+    if(!keys.length)h+='<div class="empty">'+t('noStock')+'</div>';
+    keys.forEach(function(k){
+      var x=st[k],ek=esc(k),sz=x.size?' ('+esc(x.size)+(x.su?' '+esc(x.su):'')+')':'';
+      h+='<div class="prod" style="display:flex;align-items:center;gap:8px"><div class="pn" style="flex:1;min-width:0">'+pnm(x.name)+sz+'</div>'
+        +'<input type="number" inputmode="decimal" data-stk="'+ek+'" value="'+x.qty+'" aria-label="'+t('qty')+'" style="width:92px;flex:none"><span style="min-width:34px">'+esc(x.unit||'')+'</span>'
+        +(confirmDel==='s'+k?'<button class="danger" data-stkok="'+ek+'">'+t('sure')+'</button><button class="ghost" data-delx="1">'+t('cancel')+'</button>':'<button class="ib sm" data-stkdel="'+ek+'" aria-label="'+t('del')+'" style="color:var(--bad)">'+IC.trash+'</button>')+'</div>';
+    });
+    return h;
+  }
+  function vListOld(){
     var list=S.quotes.slice().sort(function(a,b){return b.ts-a.ts}).filter(function(x){return !q2||(x.cust+' '+(x.by||'')).toLowerCase().indexOf(q2.toLowerCase())>-1});
     var h='<div class="sr" style="margin:8px 0 12px"><input id="q2" type="search" placeholder="'+t('searchQ')+'" aria-label="'+t('searchQ')+'" value="'+esc(q2)+'">'+sdel('q2')+'</div>';
     if(!list.length)h+='<div class="empty">'+t('noQ')+'</div>';
@@ -886,8 +897,8 @@ button{touch-action:manipulation}
     if(view==='preview'){go('list');return}
     if(view==='settings'||view==='products'){go('home');return}
   });
-  Object.assign(T.en,{exitAgain:'Press back again to exit'});
-  Object.assign(T.ta,{exitAgain:'வெளியேற மீண்டும் Back அழுத்தவும்'});
+  Object.assign(T.en,{exitAgain:'Press back again to exit',noStock:'No stock yet. Add items in Make Stocks.',stkSaved:'Added to My Stocks'});
+  Object.assign(T.ta,{exitAgain:'வெளியேற மீண்டும் Back அழுத்தவும்',noStock:'இன்னும் இருப்பு இல்லை. Make Stocks-ல் சேர்க்கவும்.',stkSaved:'My Stocks-ல் சேர்க்கப்பட்டது'});
   Object.assign(T.en,{moveT:'Move',mvLeft:'Earlier',mvRight:'Later',mvToCat:'Move to another category:',mvNoCat:'Add another category first.',moved:'Moved'});
   Object.assign(T.ta,{moveT:'நகர்த்து',mvLeft:'முன்னே',mvRight:'பின்னே',mvToCat:'வேறு வகைக்கு நகர்த்து:',mvNoCat:'முதலில் வேறு வகையைச் சேர்க்கவும்.',moved:'நகர்த்தப்பட்டது'});
   Object.assign(T.en,{addSize:'+ Add',anotherSize:'Another size'});
@@ -1248,16 +1259,13 @@ button{touch-action:manipulation}
 
   /* ---------- actions ---------- */
   function saveQuote(){
-    var D=S.draft;
-    if(!D.cust.trim()){toast(t('needName'));return}
-    var lines=[];S.items.forEach(function(i){[i.id].concat(xKeys(i.id)).forEach(function(k){var l=D.lines[k];if(l&&l.qty>0)lines.push({name:i.name,qty:l.qty,unit:(l.uset?l.unit:(i.lu||'')),size:l.size||'',su:l.size?(l.su||i.lsu||''):'',cat:i.cat,catName:(catById(i.cat)?cl(catById(i.cat)):''),sub:i.sub,rate:(l.rate!==undefined?+l.rate||0:(S.prices?itemRate(i,l.unit):0))});if(l&&l.qty>0&&S.prices&&l.rate>0){i.rate=+l.rate;i.ru=l.unit}})});
-    if(!lines.length){toast(t('needItem'));return}
-    lines.sort(function(a,b){return a.cat-b.cat});
-    var x=D.editId?quoteById(D.editId):null;
-    if(x){x.cust=D.cust.trim();x.phone=D.phone.trim();x.lines=lines;toast(t('updatedQ'))}
-    else{x={id:S.nextId++,no:S.nextNo++,ts:Date.now(),cust:D.cust.trim(),phone:D.phone.trim(),lines:lines,by:(typeof LKS!=='undefined'&&LKS.name)?LKS.name:''};S.quotes.push(x);toast(t('saved'))}
+    var D=S.draft;S.stock=S.stock||{};var n=0,now=Date.now();
+    S.items.forEach(function(i){[i.id].concat(xKeys(i.id)).forEach(function(k){var l=D.lines[k];if(l&&l.qty>0){
+      var unit=(l.uset?l.unit:(i.lu||'')),size=l.size||'',su=l.size?(l.su||i.lsu||''):'',key=i.id+'|'+unit+'|'+size+'|'+su,o=S.stock[key];
+      S.stock[key]={id:i.id,name:i.name,cat:i.cat,unit:unit,size:size,su:su,qty:Math.round(((o?+o.qty:0)+l.qty)*1000)/1000,ts:now};n++}})});
+    if(!n){toast(t('needItem'));return}
     S.draft={cust:'',phone:'',cat:D.cat,sub:'all',lines:{},editId:null};onlySel=false;
-    markQ(x);save();syncSoon(800);qcur=x.id;qcatF=null;go('preview');
+    save();syncSoon(800);toast(t('stkSaved'));go('list');
   }
   function editQuote(id){
     var x=quoteById(id);if(!x)return;var lines={},miss=0;
@@ -1415,6 +1423,8 @@ button{touch-action:manipulation}
     if(d.copyq){var x=quoteById(+d.copyq);if(x)copy(quoteText(x));return}
     if(d.delqa){confirmDel='q'+d.delqa;render();return}
     if(d.delx){confirmDel=null;render();return}
+    if(d.stkdel){confirmDel='s'+d.stkdel;render();return}
+    if(d.stkok){if(S.stock)delete S.stock[d.stkok];confirmDel=null;save();render();return}
     if(d.delq){var qi=+d.delq;var dz=S.quotes.filter(function(z){return z.id===qi})[0];if(dz&&syncOn()){var dy=syncSt(),du=uidOf(dz);dy.d=dy.d.filter(function(u){return u!==du});if(dy.x.indexOf(du)<0)dy.x.push(du);syncSoon(500)}S.quotes=S.quotes.filter(function(z){return z.id!==qi});menuOpen=null;confirmDel=null;save();render();return}
     if(b.id==='addP'){pf={id:null};catForm=false;render();return}
     if(b.id==='addC'){catForm=!catForm;pf=null;render();return}
@@ -1572,6 +1582,7 @@ button{touch-action:manipulation}
     if(id==='q'){q=t0.value;refocus('q');return}
     if(id==='qp'){q=t0.value;refocus('qp');return}
     if(id==='q2'){q2=t0.value;refocus('q2');return}
+    if(t0.dataset.stk){var sk=S.stock&&S.stock[t0.dataset.stk];if(sk){sk.qty=Math.max(0,parseFloat(t0.value)||0);save()}return}
     if(id==='dcust'){S.draft.cust=t0.value;save();return}
     if(id==='dphone'){S.draft.phone=t0.value;save();return}
     if(id==='rTxt'){var was=!!restoreTxt.trim();restoreTxt=t0.value;if(was!==!!restoreTxt.trim()){var p=t0.selectionStart;render();var n=document.getElementById('rTxt');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}return}
