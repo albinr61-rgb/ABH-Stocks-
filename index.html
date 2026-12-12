@@ -219,7 +219,7 @@ button{touch-action:manipulation}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{gdSchedule()}catch(e){}}
   load();
 
-  var so={},ed='',cdel=null,mk=null,reord=false,view='home',prevView='home',qcur=null,qcatF=null,q='',q2='',onlySel=false,scat='all',ssub='all',menuOpen=null,confirmDel=null,pf=null,catForm=false,pcat='all',restoreTxt='',confirmRestore=false,backupShow='';
+  var so={},ed='',cdel=null,mk=null,reord=false,view='home',prevView='home',qcur=null,qcatF=null,q='',q2='',onlySel=false,scat='all',ssub='all',lowEdit=false,menuOpen=null,confirmDel=null,pf=null,catForm=false,pcat='all',restoreTxt='',confirmRestore=false,backupShow='';
 
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function qf(n){return Number(n).toLocaleString('en-IN',{maximumFractionDigits:3})}
@@ -739,6 +739,9 @@ button{touch-action:manipulation}
     return h+shareSheet();
   }
 
+  function lowOn(q){var l=+S.low||0;return l>0&&q>0&&q<=l}
+  function stkBadge(key,q){[].forEach.call(document.querySelectorAll('[data-lowb]'),function(n){if(n.dataset.lowb===key)n.textContent=lowOn(q)?t('lowS'):''})}
+  function stkGone(key){[].forEach.call(document.querySelectorAll('input[data-stk]'),function(n){if(n.dataset.stk===key){var r=n.closest('.prod');if(r)r.remove()}});if(!document.querySelector('#view .prod'))render()}
   function vList(){
     var st=S.stock||{},q2l=(q2||'').toLowerCase();
     function itSub(x){var i=S.items.filter(function(z){return z.id===x.id})[0];return i&&i.sub!=null?i.sub:null}
@@ -746,12 +749,15 @@ button{touch-action:manipulation}
     var subs=scat==='all'?[]:S.subs.filter(function(z){return z.cat===scat});
     if(ssub!=='all'&&ssub!=='none'&&!subs.some(function(z){return z.id===ssub}))ssub='all';
     var keys=Object.keys(st).filter(function(k){var x=st[k];
+      if(!(+x.qty>0))return false;
       if(q2l&&String(x.name).toLowerCase().indexOf(q2l)<0)return false;
       if(scat!=='all'&&x.cat!==scat)return false;
       if(ssub==='none'&&itSub(x)!=null)return false;
       if(ssub!=='all'&&ssub!=='none'&&itSub(x)!==ssub)return false;
       return true}).sort(function(a,b){return String(st[a].name).localeCompare(String(st[b].name))});
-    var h='<div class="lab" style="margin-top:6px">'+t('category')+'</div><div class="chips"><button data-scat="all" aria-pressed="'+(scat==='all')+'">'+t('all')+'</button>'
+    var h='';
+    if(lowEdit)h+='<div class="card" style="margin-top:8px"><label class="f">'+t('lowAt')+'<input id="lowIn" type="number" inputmode="decimal" min="0" step="any" value="'+((+S.low>0)?S.low:'')+'" placeholder="0"></label><div class="hint">'+t('lowHint')+'</div><div class="row" style="margin-top:10px"><button class="primary" id="lowSave">'+t('save')+'</button><button class="ghost" id="lowCancel">'+t('cancel')+'</button></div></div>';
+    h+='<div class="lab" style="margin-top:6px">'+t('category')+'</div><div class="chips"><button data-scat="all" aria-pressed="'+(scat==='all')+'">'+t('all')+'</button>'
       +S.cats.map(function(k){return '<button data-scat="'+k.id+'" aria-pressed="'+(k.id===scat)+'">'+esc(cl(k))+'</button>'}).join('')+'</div>';
     if(scat!=='all'){
       h+='<div class="lab">'+t('subcat')+'</div><div class="chips"><button data-ssub="all" aria-pressed="'+(ssub==='all')+'">'+t('all')+'</button>'
@@ -766,6 +772,7 @@ button{touch-action:manipulation}
         +'<label class="fb qb"><input class="num qi" type="number" inputmode="decimal" min="0" step="any" data-stk="'+ek+'" value="'+x.qty+'" aria-label="'+t('qty')+'"></label>'
         +'<div class="step"><button data-sdec="'+ek+'" aria-label="−">−</button><button data-sinc="'+ek+'" aria-label="+">+</button></div>'
         +'<span class="fb ub" style="align-self:center;padding-left:4px">'+esc(x.unit||'')+'</span>'
+        +'<span data-lowb="'+ek+'" style="flex:1 1 auto;text-align:center;align-self:center;color:var(--bad);font-weight:800;font-size:14px;letter-spacing:.04em">'+(lowOn(+x.qty)?t('lowS'):'')+'</span>'
         +(confirmDel==='s'+k?'<button class="danger" data-stkok="'+ek+'">'+t('sure')+'</button><button class="ghost" data-delx="1">'+t('cancel')+'</button>':'<button class="ib sm" data-stkdel="'+ek+'" aria-label="'+t('del')+'" style="color:var(--bad)">'+IC.trash+'</button>')+'</div></div>';
     });
     return h;
@@ -861,6 +868,7 @@ button{touch-action:manipulation}
     var title=view==='preview'?t('quotation'):t(titles[view]);
     var right='';
     if(view==='products')right='<button class="ib" id="addP" aria-label="'+t('addProd')+'">'+IC.addbox+'</button><button class="ib" id="addC" aria-label="'+t('addCat')+'">'+IC.mark+'</button>';
+    if(view==='list')right='<button class="ptg'+(lowOn(1)||(+S.low>0)?' on':'')+'" id="lowBtn" aria-label="'+t('lowT')+'">'+t('lowL')+': '+((+S.low>0)?S.low:t('prOff'))+'</button>';
     if(view==='make')right='<button class="ptg'+(S.prices?' on':'')+'" data-prt="1" aria-pressed="'+(!!S.prices)+'" aria-label="'+t('prT')+'">'+t('rate')+': '+t(S.prices?'prOn':'prOff')+'</button>';
     hd.innerHTML=(view==='home'?'':'<button class="ib" data-back="1" aria-label="'+t('back')+'">'+IC.back+'</button>')+'<h1>'+esc(title)+'</h1>'+right;
     var fns={home:vHome,make:vMake,list:vList,products:vProducts,settings:vSettings,preview:vPreview};
@@ -915,8 +923,8 @@ button{touch-action:manipulation}
     if(view==='preview'){go('list');return}
     if(view==='settings'||view==='products'){go('home');return}
   });
-  Object.assign(T.en,{exitAgain:'Press back again to exit',noStock:'No stock yet. Add items in Make Stocks.',stkSaved:'Added to My Stocks'});
-  Object.assign(T.ta,{exitAgain:'வெளியேற மீண்டும் Back அழுத்தவும்',noStock:'இன்னும் இருப்பு இல்லை. Make Stocks-ல் சேர்க்கவும்.',stkSaved:'My Stocks-ல் சேர்க்கப்பட்டது'});
+  Object.assign(T.en,{lowL:'Low',lowT:'Set low stock number',lowAt:'Show LOW when quantity is at or below',lowHint:'Enter 0 to turn off.',lowS:'⚠ LOW',exitAgain:'Press back again to exit',noStock:'No stock yet. Add items in Make Stocks.',stkSaved:'Added to My Stocks'});
+  Object.assign(T.ta,{lowL:'குறைவு',lowT:'குறைந்த இருப்பு எண்',lowAt:'இந்த எண்ணுக்கு அல்லது குறைவாக இருந்தால் LOW காட்டு',lowHint:'அணைக்க 0 உள்ளிடவும்.',lowS:'⚠ குறைவு',exitAgain:'வெளியேற மீண்டும் Back அழுத்தவும்',noStock:'இன்னும் இருப்பு இல்லை. Make Stocks-ல் சேர்க்கவும்.',stkSaved:'My Stocks-ல் சேர்க்கப்பட்டது'});
   Object.assign(T.en,{moveT:'Move',mvLeft:'Earlier',mvRight:'Later',mvToCat:'Move to another category:',mvNoCat:'Add another category first.',moved:'Moved'});
   Object.assign(T.ta,{moveT:'நகர்த்து',mvLeft:'முன்னே',mvRight:'பின்னே',mvToCat:'வேறு வகைக்கு நகர்த்து:',mvNoCat:'முதலில் வேறு வகையைச் சேர்க்கவும்.',moved:'நகர்த்தப்பட்டது'});
   Object.assign(T.en,{addSize:'+ Add',anotherSize:'Another size'});
@@ -1441,9 +1449,12 @@ button{touch-action:manipulation}
     if(d.copyq){var x=quoteById(+d.copyq);if(x)copy(quoteText(x));return}
     if(d.delqa){confirmDel='q'+d.delqa;render();return}
     if(d.delx){confirmDel=null;render();return}
+    if(b.id==='lowBtn'){lowEdit=!lowEdit;render();return}
+    if(b.id==='lowCancel'){lowEdit=false;render();return}
+    if(b.id==='lowSave'){var li=document.getElementById('lowIn');S.low=Math.max(0,parseFloat(li&&li.value)||0);lowEdit=false;save();render();return}
     if(d.scat){scat=d.scat==='all'?'all':+d.scat;ssub='all';render();return}
     if(d.ssub){ssub=(d.ssub==='all'||d.ssub==='none')?d.ssub:+d.ssub;render();return}
-    if(d.sinc||d.sdec){var sk2=d.sinc||d.sdec,so2=S.stock&&S.stock[sk2];if(so2){so2.qty=Math.max(0,Math.round((+so2.qty+(d.sinc?1:-1))*1000)/1000);save();[].forEach.call(document.querySelectorAll('input[data-stk]'),function(n){if(n.dataset.stk===sk2)n.value=so2.qty})}return}
+    if(d.sinc||d.sdec){var sk2=d.sinc||d.sdec,so2=S.stock&&S.stock[sk2];if(so2){so2.qty=Math.max(0,Math.round((+so2.qty+(d.sinc?1:-1))*1000)/1000);save();if(so2.qty<=0){stkGone(sk2)}else{[].forEach.call(document.querySelectorAll('input[data-stk]'),function(n){if(n.dataset.stk===sk2)n.value=so2.qty});stkBadge(sk2,so2.qty)}}return}
     if(d.stkdel){confirmDel='s'+d.stkdel;render();return}
     if(d.stkok){if(S.stock)delete S.stock[d.stkok];confirmDel=null;save();render();return}
     if(d.delq){var qi=+d.delq;var dz=S.quotes.filter(function(z){return z.id===qi})[0];if(dz&&syncOn()){var dy=syncSt(),du=uidOf(dz);dy.d=dy.d.filter(function(u){return u!==du});if(dy.x.indexOf(du)<0)dy.x.push(du);syncSoon(500)}S.quotes=S.quotes.filter(function(z){return z.id!==qi});menuOpen=null;confirmDel=null;save();render();return}
@@ -1603,11 +1614,12 @@ button{touch-action:manipulation}
     if(id==='q'){q=t0.value;refocus('q');return}
     if(id==='qp'){q=t0.value;refocus('qp');return}
     if(id==='q2'){q2=t0.value;refocus('q2');return}
-    if(t0.dataset.stk){var sk=S.stock&&S.stock[t0.dataset.stk];if(sk){sk.qty=Math.max(0,parseFloat(t0.value)||0);save()}return}
+    if(t0.dataset.stk){var sk=S.stock&&S.stock[t0.dataset.stk];if(sk){sk.qty=Math.max(0,parseFloat(t0.value)||0);save();stkBadge(t0.dataset.stk,sk.qty)}return}
     if(id==='dcust'){S.draft.cust=t0.value;save();return}
     if(id==='dphone'){S.draft.phone=t0.value;save();return}
     if(id==='rTxt'){var was=!!restoreTxt.trim();restoreTxt=t0.value;if(was!==!!restoreTxt.trim()){var p=t0.selectionStart;render();var n=document.getElementById('rTxt');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}return}
   });
+  document.addEventListener('change',function(e){var n=e.target;if(n&&n.dataset&&n.dataset.stk){var sk3=S.stock&&S.stock[n.dataset.stk];if(sk3&&!(+sk3.qty>0))stkGone(n.dataset.stk)}});
   var drag=null;
   function clearDrop(){[].forEach.call(document.querySelectorAll('.dropbefore,.dropafter'),function(n){n.classList.remove('dropbefore','dropafter')})}
   document.addEventListener('pointerdown',function(e){
